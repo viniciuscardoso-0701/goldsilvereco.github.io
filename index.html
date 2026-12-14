@@ -231,6 +231,7 @@ button[data-d]:hover,button[data-v]:hover{color:var(--bad)}
 @media (prefers-reduced-motion:reduce){.gs *,.gs{animation:none!important;transition:none!important}}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hero{width:100%;max-width:880px;margin-left:auto;margin-right:auto}#nv{text-align:center}
 </style>
 </head>
 <body>
@@ -880,7 +881,7 @@ var FQ=' Se for um relatório de fechamento do lucro real de um período (resumo
 PM+=FQ;PMP+=FQ;
 SYS+=' Vendas canceladas e devolvidas ficam fora do lucro. O lucro real do período é: líquido recebido (após tarifas e frete) menos custo das peças menos custos do mês, como publicidade e Mercado Envios Full, que saem do total do período e não de cada venda. Os fechamentos são resumos de períodos já fechados que o vendedor enviou.';
 var _ctx2=ctx;ctx=function(){var o=JSON.parse(_ctx2());o.custosDoMes=cmes.map(function(c){return[c.mes,c.nome,c.valor]});o.fechamentos=fech.map(function(f){return{periodo:[f.inicio,f.fim],canal:f.canal,vendas:f.vendas,liquido:f.liquido,custo:f.custo,publicidade:f.publicidade,full:f.full,lucroReal:f.lucro}});return JSON.stringify(o)};
-var ROLE='pending',AUTH=null,AUTHL=false,UNL=false,FAIL=0,LOCKT=0,_tr=0,DEFAUTH={u:'vini',s:'gs7f3a9c1d4b8e20',h:'bc18bc5c5614d234934b2454d3872d8c8781db4e9d68c2e8f6064b217453092a'};
+var ROLE='pending',AUTH=null,AUTHL=false,UNL=false,FAIL=0,LOCKT=0,_tr=0,DEFAUTH={u:'ecogold',s:'52d5c11639c0',h:'f1e7d7b1154342a658b486021b53c9567a225a23982a7738f10c69354cdafed1'};
 async function papel(){try{if(typeof claude==='undefined'){ROLE='admin';document.body.classList.add('is-admin');return}var u=await claude.use('user');if(!u){ROLE='anon';return}ROLE=(await u.isOwner())?'admin':'viewer'}catch(e){ROLE='anon'}
 if(ROLE==='admin')document.body.classList.add('is-admin')}
 var papelP=papel();
@@ -889,7 +890,7 @@ function rnd(){var a=new Uint8Array(12);crypto.getRandomValues(a);return Array.f
 async function salvarAuth(a){try{localStorage.setItem('registro-auth-v1',JSON.stringify(a))}catch(e){}if(DB&&UID){try{await DB.collection('data/users/'+UID).doc('auth').set(a)}catch(e){}}}
 async function authLoad(){var a=null;try{a=JSON.parse(localStorage.getItem('registro-auth-v1')||'null')}catch(e){}
 if(DB&&UID){try{var s=await DB.collection('data/users/'+UID).doc('auth').get();if(s.exists)a=s.data()}catch(e){}}
-if(a&&a.off)AUTH=null;else if(a&&a.h)AUTH={u:a.u,s:a.s,h:a.h};else AUTH=(typeof claude==='undefined')?null:DEFAUTH;
+if(a&&a.off)AUTH=null;else if(a&&a.h)AUTH={u:a.u,s:a.s,h:a.h};else AUTH=DEFAUTH;
 if(!a)await salvarAuth(AUTH)}
 async function limparPub(){if(!DB||!UID)return;try{if(localStorage.getItem('registro-pub-limpa'))return}catch(e){}try{await DB.collection('resultados').doc('atual').delete();localStorage.setItem('registro-pub-limpa','1')}catch(e){}}
 function restrito(){document.body.classList.remove('sp');if(document.getElementById('lock'))return;var el=document.createElement('div');el.id='lock';el.innerHTML='<div class="lk-card"><div class="lk-logo" role="img" aria-label="Gold Silver"></div><h2>Acesso restrito</h2><p>Esta área é exclusiva do administrador. Entre na conta do Claude que criou o painel.</p></div>';document.body.appendChild(el)}
@@ -1044,5 +1045,6 @@ var _en=enviar;enviar=async function(fs){await _en(fs);document.getElementById('
 carregar();cv();desenhar();iniciar();avisos();
 </script>
 <div id="toast" role="status" aria-live="polite"></div>
+<script>if(typeof claude==='undefined'){document.addEventListener('DOMContentLoaded',function(){var a=document.getElementById('auto');if(a){a.checked=false;var l=a.closest('label');if(l)l.style.display='none'}var b=document.querySelector('nav button[data-t="ia"]');if(b)b.style.display='none'})}</script>
 </body>
 </html>
