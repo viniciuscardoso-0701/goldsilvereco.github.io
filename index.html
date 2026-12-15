@@ -236,6 +236,29 @@ button[data-d]:hover,button[data-v]:hover{color:var(--bad)}
 </head>
 <body>
 <div id="splash" role="img" aria-label="Gold Silver, brilho em todos os momentos"><div class="sp-img"></div><p class="sp-cap">Gestão de vendas</p><div class="sp-bar"><i></i></div><button id="spgo">Entrar</button></div>
+<script>
+/* ===== NUVEM (Firebase): faz o painel funcionar fora do Claude, com dados em todos os aparelhos ===== */
+var FB_CONFIG={apiKey:"AIzaSyDcgnJiasRfuyEE6OjuDmCBgZtmMf2RcRA",authDomain:"golds-e6559.firebaseapp.com",projectId:"golds-e6559",appId:"1:830381122628:web:a805a184b80c927c6c4811"};
+var FB_WORKSPACE='gold-silver';
+(function(){
+if(typeof claude!=='undefined'||!FB_CONFIG.apiKey)return;
+var base='https://www.gstatic.com/firebasejs/10.12.2/',ld=function(u){return new Promise(function(r,j){var e=document.createElement('script');e.src=base+u;e.onload=r;e.onerror=j;document.head.appendChild(e)})};
+var pronto=null;
+function iniciar(){if(pronto)return pronto;pronto=(async function(){try{await ld('firebase-app-compat.js');await ld('firebase-auth-compat.js');await ld('firebase-firestore-compat.js');firebase.initializeApp(FB_CONFIG);
+var au=firebase.auth(),u=await new Promise(function(r){var o=au.onAuthStateChanged(function(x){o();r(x)})});
+if(u)window.__fbOk=true;while(!u){u=await pedir(au)}
+return firebase.firestore()}catch(e){return null}})();return pronto}
+function pedir(au){return new Promise(function(res){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:#111;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Inter,sans-serif';
+d.innerHTML='<div style="background:#1e1e1e;color:#eee;padding:24px;border-radius:14px;max-width:340px;width:100%"><h2 style="margin:0 0 6px">Gold Silver</h2><p style="margin:0 0 14px;font-size:14px;opacity:.8">Entre com o seu usuário e senha.</p><input id="fbe" type="text" placeholder="Usuário" autocapitalize="none" autocomplete="username" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:8px;border-radius:8px;border:1px solid #444;background:#111;color:#fff"><input id="fbp" type="password" placeholder="Senha" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border-radius:8px;border:1px solid #444;background:#111;color:#fff"><button id="fbb" style="width:100%;padding:12px;border:0;border-radius:8px;background:#d4a93c;font-weight:700">Entrar</button><p id="fbm" style="color:#ff8a8a;font-size:13px;min-height:16px"></p></div>';
+document.body.appendChild(d);var go=function(){au.signInWithEmailAndPassword((function(v){v=v.trim().toLowerCase();return v.indexOf('@')>0?v:v+'@goldsilver.app'})(document.getElementById('fbe').value),document.getElementById('fbp').value).then(function(c){window.__fbOk=true;d.remove();res(c.user)},function(){document.getElementById('fbm').textContent='Usuário ou senha incorretos.'})};
+document.getElementById('fbb').onclick=go;document.getElementById('fbp').onkeydown=function(e){if(e.key==='Enter')go()}})}
+var IAC=null;
+async function ial(j){if(!IAC){await iniciar();var m=await import(base+'firebase-app.js'),a=await import(base+'firebase-ai.js'),app=m.initializeApp(FB_CONFIG,'ia');IAC={a:a,ai:a.getAI(app,{backend:new a.GoogleAIBackend()})}}return IAC.a.getGenerativeModel(IAC.ai,{model:'gemini-2.5-flash',generationConfig:j?{responseMimeType:'application/json'}:{}})}
+async function amostra(p,o){var m=await ial(false),t='',r;if(o&&o.onText){r=await m.generateContentStream(p);for await(var c of r.stream){t+=c.text();o.onText({text:t})}return{text:t}}r=await m.generateContent(p);return{text:r.response.text()}}
+amostra.json=async function(p){var m=await ial(true),r=await m.generateContent(p);return JSON.parse(r.response.text().replace(/^\s*```(json)?/i,'').replace(/```\s*$/,'').trim())};
+window.claude={ai:true,use:async function(n){if(n==='sample')return amostra;if(n==='user')return{id:async function(){await iniciar();return FB_WORKSPACE},isOwner:async function(){return true}};if(n==='db')return await iniciar();return null}}
+})();
+</script>
 <script>(function(){var s=document.getElementById('splash'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches,d=false;document.body.classList.add('sp');
 for(var i=0;i<16;i++){var k=document.createElement('i');k.className='spk';k.textContent='\u25C6';k.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*2.4)+'s;font-size:'+(6+Math.random()*10)+'px';s.appendChild(k)}
 function go(){if(d)return;d=true;var ok=typeof abrirHome==='function'&&abrirHome();if(!ok)document.body.classList.remove('sp');s.classList.add('out');setTimeout(function(){s.remove()},800)}
@@ -899,8 +922,8 @@ el.innerHTML='<div class="lk-card"><div class="lk-logo" role="img" aria-label="G
 var go=async function(){var m=document.getElementById('lkm');if(Date.now()<LOCKT){m.textContent='Muitas tentativas. Aguarde um pouco.';return}var u=document.getElementById('lku').value.trim().toLowerCase(),p=document.getElementById('lkp').value,ok=false;try{ok=u===AUTH.u&&(await hsh(p,AUTH.s))===AUTH.h}catch(e){}
 if(ok){UNL=true;FAIL=0;el.remove();document.body.classList.remove('locked');abrirHome()}else{FAIL++;if(FAIL>=5){LOCKT=Date.now()+30000;FAIL=0;m.textContent='Muitas tentativas. Aguarde 30 segundos.'}else m.textContent='Usuário ou senha incorretos.'}};
 document.getElementById('lkb').onclick=go;document.getElementById('lku').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('lkp').focus()}};document.getElementById('lkp').onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){var i=document.getElementById('lku');if(i)i.focus()},300)}
-var _ah=abrirHome;abrirHome=function(){if(ROLE==='pending'||(ROLE==='admin'&&!AUTHL)){if(_tr++<40){setTimeout(abrirHome,300);return true}if(ROLE==='pending')ROLE='anon';AUTHL=true}
-if(ROLE!=='admin'){restrito();return true}if(AUTH&&!UNL){trava();return true}return _ah()};
+var _ah=abrirHome;abrirHome=function(){if(ROLE==='pending'||(ROLE==='admin'&&!AUTHL)){if(_tr++<4000){setTimeout(abrirHome,300);return true}if(ROLE==='pending')ROLE='anon';AUTHL=true}
+if(ROLE!=='admin'){restrito();return true}if(AUTH&&!UNL&&!window.__fbOk){trava();return true}return _ah()};
 var _ini=iniciar;iniciar=async function(){await papelP;if(ROLE!=='admin'){AUTHL=true;return}try{await _ini()}catch(e){}try{await authLoad()}catch(e){AUTH=DEFAUTH}AUTHL=true;cfgLoad();limparPub()};
 function cfgLoad(){document.getElementById('ast').textContent=AUTH?(AUTH.h===DEFAUTH.h?'Trava ativa com a senha padrão. Troque por uma senha mais forte aqui embaixo. Usuário: '+AUTH.u+'.':'Trava ativa. Usuário: '+AUTH.u+'.'):'Sem senha no momento. Quem abrir este endereço entra direto.'}
 document.getElementById('asv').onclick=async function(){var u=document.getElementById('au').value.trim().toLowerCase(),p=document.getElementById('ap').value,p2=document.getElementById('ap2').value,st=document.getElementById('ast');
@@ -1045,6 +1068,6 @@ var _en=enviar;enviar=async function(fs){await _en(fs);document.getElementById('
 carregar();cv();desenhar();iniciar();avisos();
 </script>
 <div id="toast" role="status" aria-live="polite"></div>
-<script>if(typeof claude==='undefined'){document.addEventListener('DOMContentLoaded',function(){var a=document.getElementById('auto');if(a){a.checked=false;var l=a.closest('label');if(l)l.style.display='none'}var b=document.querySelector('nav button[data-t="ia"]');if(b)b.style.display='none'})}</script>
+<script>if(typeof claude==='undefined'||!(claude.ai)){document.addEventListener('DOMContentLoaded',function(){var a=document.getElementById('auto');if(a){a.checked=false;var l=a.closest('label');if(l)l.style.display='none'}var b=document.querySelector('nav button[data-t="ia"]');if(b)b.style.display='none'})}</script>
 </body>
 </html>
