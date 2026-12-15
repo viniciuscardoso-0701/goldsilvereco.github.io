@@ -1066,6 +1066,11 @@ try{await dl.save({filename:'backup-gold-silver-'+hoje()+'.json',data:new Blob([
 document.getElementById('bkr').onclick=function(){document.getElementById('bkf').click()};
 document.getElementById('bkf').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;try{var o=JSON.parse(await f.text());if(!o||o.app!=='gold-silver')throw new Error('x');var novos=0;BK.forEach(function(k){if(!Array.isArray(o[k]))return;var a=CH[k][0](),u=uniao(a,o[k].filter(function(x){return x&&x.id!==undefined}));novos+=u.length-a.length;CH[k][1](u);gv(k)});
 if(typeof desenhar==='function')desenhar();meses();aba(TAB);aviso('Backup restaurado: '+novos+' item(ns) novo(s) somados aos dados atuais.')}catch(e){aviso('N\u00e3o consegui ler esse backup. Escolha um arquivo gerado por este site.')}};
+var _lv9=linhaV;linhaV=function(v){var h=_lv9(v),a=ativa(v),b='<span class="lk" role="button" tabindex="0" data-cv="'+v.id+'">'+(a?'Cancelar venda':'Reativar')+'</span> ';return h.replace('<button data-v=',b+'<button data-v=')};
+function cancVenda(el){var id=el.getAttribute('data-cv'),v=vendas.filter(function(x){return String(x.id)===id})[0];if(!v)return;v.st=ativa(v)?'cancelada':'entregue';sv();meses();vlist();if(TAB==='luc'&&typeof lucro==='function')lucro();aviso(v.st==='cancelada'?'Venda cancelada. Ela saiu do lucro e você pode reativar quando quiser.':'Venda reativada.')}
+document.getElementById('vl').addEventListener('click',function(e){var s=e.target.closest('[data-cv]');if(s)cancVenda(s)});
+document.getElementById('vl').addEventListener('keydown',function(e){var s=e.target.closest('[data-cv]');if(s&&e.key==='Enter')cancVenda(s)});
+if(typeof vlist==='function')vlist();
 var _en=enviar;enviar=async function(fs){await _en(fs);document.getElementById('dica').value=''};
 carregar();cv();desenhar();iniciar();avisos();
 </script>
