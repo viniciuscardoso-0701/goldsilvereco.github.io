@@ -254,7 +254,7 @@ document.body.appendChild(d);var go=function(){au.signInWithEmailAndPassword((fu
 document.getElementById('fbb').onclick=go;document.getElementById('fbp').onkeydown=function(e){if(e.key==='Enter')go()}})}
 var IAC=null,MODS=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.5-flash'];
 async function ial(j,nm){if(!IAC){await iniciar();var m=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'),a=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-ai.js'),app=m.initializeApp(FB_CONFIG,'ia');IAC={a:a,ai:a.getAI(app,{backend:new a.GoogleAIBackend()})}}return IAC.a.getGenerativeModel(IAC.ai,{model:nm,generationConfig:j?{responseMimeType:'application/json'}:{}})}
-function falha(e){var x=new Error(String(e&&e.message||e));x.code=String(e&&(e.code||e.message)||'erro').replace(/\s+/g,' ').slice(0,140);return x}
+function falha(e){var x=new Error(String(e&&e.message||e));x.code=String(e&&(e.message||e.code)||'erro').replace(/\s+/g,' ').slice(0,400);return x}
 async function tenta(j,fn){var er=null;for(var i=0;i<MODS.length;i++){try{return await fn(await ial(j,MODS[i]))}catch(e){er=e}}throw falha(er)}
 async function amostra(p,o){return tenta(false,async function(m){var t='',r;if(o&&o.onText){r=await m.generateContentStream(p);for await(var c of r.stream){t+=c.text();o.onText({text:t})}return{text:t}}r=await m.generateContent(p);return{text:r.response.text()}})}
 amostra.json=function(p){return tenta(true,async function(m){var r=await m.generateContent(p);return JSON.parse(r.response.text().replace(/^\s*```(json)?/i,'').replace(/```\s*$/,'').trim())})};
