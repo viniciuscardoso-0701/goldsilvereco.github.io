@@ -679,7 +679,7 @@ async function iniciar(){if(typeof claude==='undefined')return;try{var db=await 
 var snap=await db.collection('data/users/'+id).get();if(snap.metadata&&snap.metadata.fromCache){st('Nuvem indisponível agora. Usando só este aparelho.');return}
 var g={},mud=[];snap.docs.forEach(function(d){var x=d.data();if(x&&x.k)(g[x.k]=g[x.k]||[]).push(x)});DB=db;UID=id;
 Object.keys(CH).forEach(function(k){var l=CH[k][0](),c=[];if(g[k]){g[k].sort(function(a,b){return a.i-b.i});nch[k]=g[k][0].n;try{c=JSON.parse(g[k].map(function(x){return x.t}).join(''))}catch(e){}}
-var u=uniao(c,l);if(k==='dados')u.sort(function(a,b){return a.em<b.em?1:-1});if(u.length!==c.length)mud.push(k);CH[k][1](u);loc(k)});
+var u=semExcl(k,uniao(c,l));if(k==='dados')u.sort(function(a,b){return a.em<b.em?1:-1});if(u.length!==c.length)mud.push(k);CH[k][1](u);loc(k)});
 NUV=true;mud.forEach(nuvem);desenhar();meses();aba(TAB);st('Salvo na nuvem. Os dados aparecem em qualquer aparelho onde você entrar.')}catch(e){st('Guardado só neste aparelho.')}}
 var _aba=aba;aba=function(t){TAB=t;_aba(t);document.getElementById('t-cus').hidden=t!=='cus';document.getElementById('t-est').hidden=t!=='est';document.getElementById('mf').hidden=!(t==='luc'||t==='ven');if(t==='cus')cust();if(t==='est')estq();document.getElementById('t-ia').hidden=t!=='ia';avisos()};
 async function linhas(f){var wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true}).filter(function(r){return r.some(function(c){return c!==''})})}
@@ -1121,6 +1121,14 @@ function cancVenda(el){var id=el.getAttribute('data-cv'),v=vendas.filter(functio
 document.getElementById('vl').addEventListener('click',function(e){var s=e.target.closest('[data-cv]');if(s)cancVenda(s)});document.getElementById('vl').addEventListener('click',function(e){var m=e.target.closest('[data-mais]');if(m)m.closest('tr').classList.toggle('ab')});
 document.getElementById('vl').addEventListener('keydown',function(e){var s=e.target.closest('[data-cv]');if(s&&e.key==='Enter')cancVenda(s)});
 if(typeof vlist==='function')vlist();
+/* exclusões valem em todos os aparelhos (lápides) */
+var excl=[];try{excl=JSON.parse(localStorage.getItem('gs_excl')||'[]')}catch(e){}
+KS.excl='gs_excl';CH=Object.assign({excl:[function(){return excl},function(v){excl=v}]},CH);
+var KN={};
+function idsDe(k){var o={};(CH[k][0]()||[]).forEach(function(x){o[String(x.id)]=1});return o}
+function semExcl(k,l){if(k==='excl')return l;var t={};excl.forEach(function(x){t[x.id]=1});return l.filter(function(x){return!t[k+':'+x.id]})}
+var _nv0=nuvem;nuvem=function(k){if(NUV&&k!=='excl'&&KN[k]){var cur=idsDe(k),ch=false;Object.keys(KN[k]).forEach(function(i){if(!cur[i]){excl.push({id:k+':'+i});ch=true}});KN[k]=cur;if(ch){loc('excl');_nv0('excl')}}_nv0(k)};
+var _in0=iniciar;iniciar=async function(){await _in0();if(NUV)Object.keys(CH).forEach(function(k){if(k!=='excl')KN[k]=idsDe(k)})};
 var _en=enviar;enviar=async function(fs){await _en(fs);document.getElementById('dica').value=''};
 carregar();cv();desenhar();iniciar();avisos();
 </script>
